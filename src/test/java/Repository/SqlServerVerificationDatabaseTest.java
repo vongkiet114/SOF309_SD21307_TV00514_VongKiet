@@ -1,6 +1,7 @@
 package Repository;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -9,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+@EnabledIfEnvironmentVariable(named = "QLSV_DB_CONTRACT", matches = "true")
 class SqlServerVerificationDatabaseTest {
 
     @Test

@@ -26,12 +26,12 @@ public class NhapDiemService {
                 new ThanhPhanDiemRepository(), new DiemRepository());
     }
 
-    NhapDiemService(DiemRepository diemRepo) {
+    public NhapDiemService(DiemRepository diemRepo) {
         this(new LopHocPhanRepository(), new SinhVienRepository(),
                 new ThanhPhanDiemRepository(), diemRepo);
     }
 
-    NhapDiemService(LopHocPhanRepository lhpRepo,
+    public NhapDiemService(LopHocPhanRepository lhpRepo,
                     SinhVienRepository svRepo,
                     ThanhPhanDiemRepository tpdRepo,
                     DiemRepository diemRepo) {

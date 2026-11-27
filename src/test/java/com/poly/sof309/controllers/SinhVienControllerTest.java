@@ -205,6 +205,49 @@ public class SinhVienControllerTest {
         assertEquals("Nguyễn Văn An", results.get(0).getHoTen());
     }
 
+    @Test
+    @DisplayName("TC_SV_04: Cập nhật thông tin sinh viên thành công")
+    @Timeout(value = 2, unit = TimeUnit.SECONDS)
+    void testCapNhatSinhVienThanhCong() throws Exception {
+        SinhVien sv = createBaseStudent();
+        sv.setHoTen("Nguyễn Văn Gốc");
+        sv.setEmail("gocnv@fpt.edu.vn");
+        int id = svService.create(sv);
+
+        SinhVien toUpdate = svService.findByMaNguoidung(id);
+        assertNotNull(toUpdate, "Phải tìm thấy sinh viên vừa tạo");
+        toUpdate.setHoTen("Nguyễn Văn Đã Cập Nhật");
+        toUpdate.setDiaChi("Đà Nẵng");
+        toUpdate.setMaLop(2);
+
+        svService.update(toUpdate);
+
+        SinhVien updated = svService.findByMaNguoidung(id);
+        assertEquals("Nguyễn Văn Đã Cập Nhật", updated.getHoTen());
+        assertEquals("Đà Nẵng", updated.getDiaChi());
+        assertEquals(2, updated.getMaLop());
+    }
+
+    @Test
+    @DisplayName("TC_ACC_03: Khóa và mở khóa tài khoản người dùng qua TaiKhoanService")
+    @Timeout(value = 2, unit = TimeUnit.SECONDS)
+    void testKhoaVaMoKhoaTaiKhoanThanhCong() throws Exception {
+        int id = tkService.themTaiKhoan("testuser_lock@fpt.edu.vn", "Test Lock User", VaiTroHeThong.STUDENT);
+        TaiKhoan tk = tkService.timTheoMa(id);
+        assertNotNull(tk);
+        assertTrue(tk.isHoatDong(), "Tài khoản mới tạo phải ở trạng thái hoạt động");
+
+        // 1. Kiểm thử khóa tài khoản (Active -> Inactive)
+        boolean lockResult = tkService.khoa(id);
+        assertTrue(lockResult, "Khóa tài khoản phải trả về true");
+        assertFalse(tkService.timTheoMa(id).isHoatDong(), "Tài khoản sau khi khóa phải có hoatDong = false");
+
+        // 2. Kiểm thử mở khóa tài khoản (Inactive -> Active)
+        boolean unlockResult = tkService.moKhoa(id);
+        assertTrue(unlockResult, "Mở khóa tài khoản phải trả về true");
+        assertTrue(tkService.timTheoMa(id).isHoatDong(), "Tài khoản sau khi mở khóa phải có hoatDong = true");
+    }
+
     // =====================================================================
     // HELPER & REPOSITORY GIẢ LẬP
     // =====================================================================
@@ -242,6 +285,12 @@ public class SinhVienControllerTest {
 
         @Override
         public boolean insert(SinhVien sv) {
+            students.put(sv.getMaNguoidung(), sv);
+            return true;
+        }
+
+        @Override
+        public boolean update(SinhVien sv) {
             students.put(sv.getMaNguoidung(), sv);
             return true;
         }
@@ -288,6 +337,23 @@ public class SinhVienControllerTest {
             TaiKhoan removed = users.remove(maNguoidung);
             if (removed != null) {
                 emails.remove(removed.getEmail().toLowerCase());
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public boolean update(TaiKhoan tk) {
+            users.put(tk.getMaNguoidung(), tk);
+            emails.put(tk.getEmail().toLowerCase(), tk);
+            return true;
+        }
+
+        @Override
+        public boolean capNhatTrangThai(int maNguoidung, boolean hoatDong) {
+            TaiKhoan tk = users.get(maNguoidung);
+            if (tk != null) {
+                tk.setHoatDong(hoatDong);
                 return true;
             }
             return false;
