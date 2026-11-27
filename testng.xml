@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+=============================================================================
+CẤU HÌNH TESTNG TEST SUITE - DỰ ÁN SOF309 (KIỂM THỬ NÂNG CAO CÙNG AI)
+Sinh viên: Vòng Kiệt - MSSV: TV00514 - Lớp: SD21307
+Giảng viên hướng dẫn: ThS. Trần Quang Bình (Thầy Mười Giáo)
+Bao gồm 2 kịch bản Test Suite:
+1. Smoke Test Suite (Kiểm thử khói - Critical Paths)
+2. Regression Test Suite (Kiểm thử hồi quy - Toàn diện)
+=============================================================================
+-->
+<suite name="SOF309 Automation Test Suite" verbose="1">
+
+    <listeners>
+        <!-- Listener tự động bắt sự kiện và chụp ảnh màn hình lưu vào screenshots/ khi có lỗi -->
+        <listener class-name="com.poly.sof309.ui.listeners.TestListener"/>
+    </listeners>
+
+    <!-- ===================================================================== -->
+    <!-- 1. SMOKE TEST SUITE: KIỂM THỬ KHÓI (NHÓM SMOKE)                       -->
+    <!-- Chạy nhanh các luồng nghiệp vụ sống còn: Login thành công, Thêm mới   -->
+    <!-- ===================================================================== -->
+    <test name="Smoke Test Suite - Kiem Thu Khoi">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.poly.sof309.ui.tests.LoginTest"/>
+            <class name="com.poly.sof309.ui.tests.SinhVienCrudTest"/>
+        </classes>
+    </test>
+
+    <!-- ===================================================================== -->
+    <!-- 2. REGRESSION TEST SUITE: KIỂM THỬ HỒI QUY (NHÓM REGRESSION)          -->
+    <!-- Chạy toàn bộ các ca kiểm thử: Data-Driven, ca biên, luồng phụ thuộc   -->
+    <!-- ===================================================================== -->
+    <test name="Regression Test Suite - Kiem Thu Hoi Quy">
+        <groups>
+            <run>
+                <include name="regression"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.poly.sof309.ui.tests.LoginTest"/>
+            <class name="com.poly.sof309.ui.tests.SinhVienCrudTest"/>
+        </classes>
+    </test>
+
+</suite>

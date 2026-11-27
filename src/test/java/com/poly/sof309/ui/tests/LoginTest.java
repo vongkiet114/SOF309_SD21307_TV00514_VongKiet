@@ -1,54 +1,92 @@
 package com.poly.sof309.ui.tests;
 
+import com.poly.sof309.ui.drivers.DriverManager;
+import com.poly.sof309.ui.pages.DashboardPage;
 import com.poly.sof309.ui.pages.LoginPage;
-import org.junit.jupiter.api.*;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import java.time.Duration;
+import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
 
 /**
  * =========================================================================
- * [Y4] KỊCH BẢN CHẠY SELENIUM TEST TRÊN TRÌNH DUYỆT THỰC TẾ
- * Hỗ trợ cả chế độ có giao diện (Local) và chế độ Headless (GitHub Actions).
+ * [Y4] KỊCH BẢN KIỂM THỬ GIAO DIỆN ĐĂNG NHẬP VỚI TESTNG & SELENIUM POM
+ * Sinh viên: Vòng Kiệt - MSSV: TV00514 - Lớp: SD21307
+ * Áp dụng:
+ * - Test Groups: "smoke" (ca kiểm thử khói then chốt), "regression" (hồi quy toàn diện)
+ * - Data-Driven Testing: @DataProvider nạp danh sách tài khoản tự động
  * =========================================================================
  */
 public class LoginTest {
-    private WebDriver driver;
+
     private LoginPage loginPage;
-    private final String BASE_URL = "http://localhost:8080/login"; // URL web của sinh viên
+    private DashboardPage dashboardPage;
+    private final String BASE_URL = System.getProperty("app.url", "http://localhost:8080/login");
 
-    @BeforeEach
+    @BeforeMethod(alwaysRun = true)
     public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        // Kiểm tra nếu đang chạy trên CI/CD GitHub Actions thì tự bật Headless
-        if (Boolean.parseBoolean(System.getenv("CI"))) {
-            options.addArguments("--headless=new");
-            options.addArguments("--no-sandbox");
-            options.addArguments("--disable-dev-shm-usage");
-        }
-        
-        driver = new ChromeDriver(options);
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
-        driver.manage().window().maximize();
-        loginPage = new LoginPage(driver);
+        DriverManager.initDriver();
+        loginPage = new LoginPage(DriverManager.getDriver());
+        dashboardPage = new DashboardPage(DriverManager.getDriver());
     }
 
-    @AfterEach
+    @AfterMethod(alwaysRun = true)
     public void tearDown() {
-        if (driver != null) {
-            driver.quit();
+        DriverManager.quitDriver();
+    }
+
+    // =====================================================================
+    // 1. SMOKE TEST: ĐĂNG NHẬP THÀNH CÔNG (CRITICAL PATH)
+    // =====================================================================
+
+    @Test(groups = {"smoke", "regression"}, description = "TC_AUTH_01: Đăng nhập thành công với tài khoản quản trị viên")
+    public void testLoginSuccess() {
+        DriverManager.getDriver().get(BASE_URL);
+        
+        loginPage.login("admin@fpt.edu.vn", "123456");
+
+        Assert.assertTrue(dashboardPage.isLoaded(),
+                "Sau khi đăng nhập thành công phải điều hướng vào khu vực quản trị hoặc dashboard");
+    }
+
+    // =====================================================================
+    // 2. DATA-DRIVEN TESTING: KIỂM THỬ ĐĂNG NHẬP NHIỀU TÀI KHOẢN QUA @DataProvider
+    // =====================================================================
+
+    @DataProvider(name = "loginAccounts")
+    public Object[][] getLoginData() {
+        return new Object[][]{
+                {"admin@fpt.edu.vn", "123456", true},
+                {"admin@fpt.edu.vn", "SaiMatKhau@999", false},
+                {"khongtontai@fpt.edu.vn", "123456", false},
+                {"", "123456", false}
+        };
+    }
+
+    @Test(dataProvider = "loginAccounts", groups = {"regression"}, description = "TC_AUTH_02: Kiểm thử đăng nhập Data-Driven với nhiều bộ dữ liệu")
+    public void testLoginDataDriven(String email, String password, boolean expectedSuccess) {
+        DriverManager.getDriver().get(BASE_URL);
+
+        loginPage.login(email, password);
+
+        if (expectedSuccess) {
+            Assert.assertTrue(dashboardPage.isLoaded(),
+                    "Tài khoản hợp lệ phải đăng nhập thành công");
+        } else {
+            // Khi đăng nhập thất bại, hệ thống ở lại trang login hoặc hiển thị thông báo lỗi
+            Assert.assertTrue(loginPage.waitForUrlContains("/login") || !loginPage.getErrorMessage().isEmpty(),
+                    "Đăng nhập sai phải ở lại trang login hoặc hiển thị thông báo lỗi");
         }
     }
 
-    @Test
-    @DisplayName("Test giao diện đăng nhập thành công")
-    @Disabled("Bỏ comment @Disabled khi đã khởi động web ở local để chạy thật")
-    public void testLoginSuccessUI() {
-        driver.get(BASE_URL);
-        loginPage.login("admin", "123");
-        Assertions.assertTrue(driver.getCurrentUrl().contains("/home") || driver.getCurrentUrl().contains("/dashboard"),
-                "Sau khi đăng nhập thành công phải chuyển về trang chủ");
+    // =====================================================================
+    // 3. REGRESSION TEST: KIỂM TRA FORM ĐĂNG NHẬP ĐẦY ĐỦ CÁC ELEMENT
+    // =====================================================================
+
+    @Test(groups = {"regression"}, description = "Kiểm tra trang đăng nhập hiển thị đầy đủ tiêu đề và form nhập liệu")
+    public void testLoginPageUIElements() {
+        DriverManager.getDriver().get(BASE_URL);
+        Assert.assertTrue(loginPage.isLoaded(), "Trang login phải hiển thị đầy đủ tiêu đề Xin chào và nút Đăng nhập");
     }
 }
-

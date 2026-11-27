@@ -6,45 +6,47 @@ import org.openqa.selenium.WebDriver;
 /**
  * =========================================================================
  * [Y4] MẪU PAGE OBJECT MODEL (POM) CHO TRANG ĐĂNG NHẬP
- * Class này chỉ quản lý các phần tử (Locator) và hành động trên trang Web.
+ * Sinh viên: Vòng Kiệt - MSSV: TV00514 - Lớp: SD21307
+ * Quản lý Locator chuẩn hóa theo đúng view loginget.jsp của dự án
  * =========================================================================
  */
-public class LoginPage {
-    private WebDriver driver;
+public class LoginPage extends BasePage {
 
-    // 1. Định nghĩa các Locator trên trang đăng nhập của web cá nhân
-    private By txtUsername = By.id("username");
-    private By txtPassword = By.id("password");
-    private By btnLogin = By.xpath("//button[@type='submit']");
-    private By lblErrorMessage = By.id("error-message");
+    // 1. Định nghĩa các Locator chuẩn xác theo src/main/webapp/loginget.jsp
+    private final By txtEmail = By.id("email");
+    private final By txtPassword = By.id("matKhau");
+    private final By btnLogin = By.xpath("//button[@type='submit']");
+    private final By lblErrorMessage = By.cssSelector(".bao-loi");
+    private final By lblHeaderGreeting = By.xpath("//h2[contains(text(),'Xin chào!')]");
 
     public LoginPage(WebDriver driver) {
-        this.driver = driver;
+        super(driver);
     }
 
     // 2. Các hành động nghiệp vụ
-    public void enterUsername(String username) {
-        driver.findElement(txtUsername).clear();
-        driver.findElement(txtUsername).sendKeys(username);
+    public void enterEmail(String email) {
+        sendKeys(txtEmail, email);
     }
 
     public void enterPassword(String password) {
-        driver.findElement(txtPassword).clear();
-        driver.findElement(txtPassword).sendKeys(password);
+        sendKeys(txtPassword, password);
     }
 
     public void clickLogin() {
-        driver.findElement(btnLogin).click();
+        click(btnLogin);
     }
 
-    public void login(String username, String password) {
-        enterUsername(username);
+    public void login(String email, String password) {
+        enterEmail(email);
         enterPassword(password);
         clickLogin();
     }
 
     public String getErrorMessage() {
-        return driver.findElement(lblErrorMessage).getText();
+        return isDisplayed(lblErrorMessage) ? getText(lblErrorMessage) : "";
+    }
+
+    public boolean isLoaded() {
+        return isDisplayed(lblHeaderGreeting) && isDisplayed(btnLogin);
     }
 }
-
