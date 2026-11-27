@@ -44,8 +44,10 @@ public class SinhVienPage extends BasePage {
 
     public void search(String keyword) {
         sendKeys(txtKeyword, keyword);
+        pause(1000);
         click(btnTimKiem);
         waitForUrlContains("keyword=");
+        pause(3000); // Dừng lại 3 giây để quan sát kết quả tìm kiếm
     }
 
     public String getSuccessMessage() {
@@ -68,8 +70,10 @@ public class SinhVienPage extends BasePage {
     // Hành động điền form thêm sinh viên
     public void fillForm(String hoTen, String email, String gioiTinh, String ngaySinh, String diaChi, String maLop) {
         sendKeys(txtHoTen, hoTen);
+        pause(800);
         if (isDisplayed(txtEmail) && driver.findElement(txtEmail).isEnabled()) {
             sendKeys(txtEmail, email);
+            pause(800);
         }
         if (gioiTinh != null && isDisplayed(slcGioiTinh)) {
             Select select = new Select(waitForVisible(slcGioiTinh));
@@ -78,22 +82,27 @@ public class SinhVienPage extends BasePage {
             } catch (Exception e) {
                 select.selectByIndex(0);
             }
+            pause(800);
         }
         if (ngaySinh != null) {
             WebElement el = waitForVisible(txtNgaySinh);
             ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].value = arguments[1];", el, ngaySinh);
+            pause(800);
         }
         if (diaChi != null) {
             sendKeys(txtDiaChi, diaChi);
+            pause(800);
         }
         if (maLop != null && isDisplayed(slcMaLop)) {
             Select select = new Select(waitForVisible(slcMaLop));
             select.selectByValue(maLop);
+            pause(800);
         }
     }
 
     public void submitForm() {
         click(btnSubmitForm);
+        pause(3000); // Dừng lại 3 giây để quan sát màn hình sau khi submit form
     }
 
     public void createStudent(String hoTen, String email, String gioiTinh, String ngaySinh, String diaChi, String maLop) {

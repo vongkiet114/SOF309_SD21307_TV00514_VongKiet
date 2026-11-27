@@ -56,6 +56,14 @@ public abstract class BasePage {
         }
     }
 
+    public void pause(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     protected boolean isDisplayed(By locator) {
         try {
             return waitForVisible(locator).isDisplayed();

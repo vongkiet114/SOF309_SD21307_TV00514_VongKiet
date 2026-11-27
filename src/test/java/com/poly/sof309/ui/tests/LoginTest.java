@@ -33,6 +33,9 @@ public class LoginTest {
 
     @AfterMethod(alwaysRun = true)
     public void tearDown() {
+        try {
+            Thread.sleep(3000); // Dừng lại 3 giây để người dùng quan sát kết quả trước khi đóng browser
+        } catch (InterruptedException ignored) {}
         DriverManager.quitDriver();
     }
 

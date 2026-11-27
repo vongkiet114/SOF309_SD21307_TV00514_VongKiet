@@ -42,6 +42,9 @@ public class SinhVienCrudTest {
 
     @AfterClass(alwaysRun = true)
     public void tearDownClass() {
+        try {
+            Thread.sleep(3000); // Dừng lại 3 giây để quan sát trước khi tắt browser
+        } catch (InterruptedException ignored) {}
         DriverManager.quitDriver();
     }
 

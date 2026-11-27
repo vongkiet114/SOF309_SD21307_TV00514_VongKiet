@@ -26,14 +26,17 @@ public class LoginPage extends BasePage {
     // 2. Các hành động nghiệp vụ
     public void enterEmail(String email) {
         sendKeys(txtEmail, email);
+        pause(1000);
     }
 
     public void enterPassword(String password) {
         sendKeys(txtPassword, password);
+        pause(1000);
     }
 
     public void clickLogin() {
         click(btnLogin);
+        pause(3000); // Dừng lại 3 giây để người dùng quan sát kết quả
     }
 
     public void login(String email, String password) {
