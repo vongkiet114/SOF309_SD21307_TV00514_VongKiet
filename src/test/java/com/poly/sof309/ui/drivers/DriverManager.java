@@ -17,14 +17,32 @@ public class DriverManager {
 
     private static final ThreadLocal<WebDriver> driverThreadLocal = new ThreadLocal<>();
 
+    public static boolean isCiOrHeadless() {
+        return Boolean.parseBoolean(System.getenv("CI"))
+                || Boolean.getBoolean("headless")
+                || "true".equalsIgnoreCase(System.getProperty("headless"));
+    }
+
+    /**
+     * Tạm dừng quan sát trực quan trên máy local; tự động bỏ qua khi chạy trên CI/Headless.
+     */
+    public static void pauseForDemo(long millis) {
+        if (millis <= 0 || isCiOrHeadless()) {
+            return;
+        }
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     public static synchronized void initDriver() {
         if (driverThreadLocal.get() == null) {
             ChromeOptions options = new ChromeOptions();
-            
+
             // Tự động bật headless trên máy chủ CI GitHub Actions hoặc khi truyền tham số -Dheadless=true
-            boolean isCi = Boolean.parseBoolean(System.getenv("CI")) 
-                    || Boolean.getBoolean("headless") 
-                    || "true".equalsIgnoreCase(System.getProperty("headless"));
+            boolean isCi = isCiOrHeadless();
 
             if (isCi) {
                 options.addArguments("--headless=new");

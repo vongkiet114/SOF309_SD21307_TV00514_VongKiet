@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOF309 Assignment - Vòng Kiệt (TV00514)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #38bdf8;
+            --color-accent: #818cf8;
+            --color-success: #34d399;
+            --color-warning: #fbbf24;
+            --color-bg: #0f172a;
+            --color-surface: rgba(30, 41, 59, 0.85);
+            --color-border: rgba(148, 163, 184, 0.2);
+            --color-text: #f8fafc;
+            --color-muted: #94a3b8;
+            --gradient-title: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #020617;
+            color: var(--color-text);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 4px;
+            background: var(--gradient-title);
+            transition: width 0.3s ease;
+            z-index: 1000;
+        }
+
+        .slide-deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a 60%, #020617 100%);
+        }
+
+        @media (min-width: 769px) {
+            .slide-deck {
+                max-width: calc(100vh * 16 / 9);
+                max-height: calc(100vw * 9 / 16);
+                margin: auto;
+                position: absolute;
+                inset: 0;
+                border: 1px solid var(--color-border);
+                box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+            }
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 48px 64px 76px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            transform: translateY(10px);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--color-primary);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
+        .badge-green {
+            background: rgba(52, 211, 153, 0.15);
+            color: var(--color-success);
+            border-color: rgba(52, 211, 153, 0.35);
+        }
+
+        h1.hero-title {
+            font-size: clamp(32px, 4.2vw, 54px);
+            font-weight: 800;
+            background: var(--gradient-title);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15;
+            margin: 16px 0;
+        }
+
+        h2.slide-heading {
+            font-size: clamp(24px, 2.6vw, 34px);
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .subtitle {
+            font-size: clamp(16px, 1.5vw, 20px);
+            color: var(--color-muted);
+            line-height: 1.5;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card p, .card li {
+            font-size: 14.5px;
+            color: #cbd5e1;
+            line-height: 1.55;
+        }
+
+        .card ul {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat-box {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--color-success);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--color-muted);
+            margin-top: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            background: var(--color-surface);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--color-border);
+        }
+
+        th, td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        th {
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        code {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-family: 'Consolas', monospace;
+            font-size: 12.5px;
+            color: #7dd3fc;
+        }
+
+        pre {
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid var(--color-border);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 12.5px;
+            color: #e2e8f0;
+            line-height: 1.45;
+            overflow-x: auto;
+        }
+
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 250px;
+        }
+
+        .nav-controls {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 6px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            backdrop-filter: blur(8px);
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--color-border);
+            color: #fff;
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover { background: rgba(56, 189, 248, 0.25); }
+        .slide-counter { color: var(--color-muted); font-size: 13.5px; font-weight: 600; }
+
+        .print-btn {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--color-primary);
+            padding: 5px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        @media print {
+            body { overflow: visible; background: #0f172a; }
+            .nav-controls, .progress-bar { display: none !important; }
+            .slide-deck { position: static; max-width: none; max-height: none; height: auto; border: none; }
+            .slide { position: relative; opacity: 1 !important; visibility: visible !important; transform: none !important; page-break-after: always; height: 100vh; }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-deck">
+        <!-- SLIDE 1: TRANG BÌA -->
+        <section class="slide active" style="text-align: center; align-items: center;">
+            <span class="badge">FPT POLYTECHNIC • ASSIGNMENT MÔN SOF309</span>
+            <h1 class="hero-title">KIỂM THỬ NÂNG CAO CÙNG AI<br>Hệ Thống Quản Lý Sinh Viên & Đào Tạo</h1>
+            <p class="subtitle" style="max-width: 780px; margin-bottom: 28px;">
+                Xây dựng quy trình kiểm thử tự động toàn diện kết hợp JUnit 5, Selenium 4 Page Object Model, TestNG, GitHub Actions CI/CD và trợ lý AI.
+            </p>
+            <div class="grid-3" style="max-width: 820px; text-align: left;">
+                <div class="card">
+                    <h3>👤 Sinh viên</h3>
+                    <p><strong>Vòng Kiệt</strong><br>MSSV: <code>TV00514</code><br>Lớp: <code>SD21307</code></p>
+                </div>
+                <div class="card">
+                    <h3>🎓 Giảng viên</h3>
+                    <p><strong>ThS. Trần Quang Bình</strong><br>Account: <code>binhtq7</code><br>Môn: <code>SOF309</code></p>
+                </div>
+                <div class="card">
+                    <h3>🔗 Repository</h3>
+                    <p>GitHub Public Repo<br><code>vongkiet114/</code><br><code>SOF309_SD21307_TV00514_VongKiet</code></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: KIẾN TRÚC KIỂM THỬ -->
+        <section class="slide">
+            <div class="slide-header">
+                <h2 class="slide-heading">Kiến Trúc Kiểm Thử Toàn Diện (Testing Pyramid)</h2>
+                <span class="badge">Y1 – Y6 Architecture</span>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>🧱 Tầng 1: Unit & Contract Test (JUnit 5)</h3>
+                    <ul>
+                        <li>Phủ kín Controller, Service, Servlet, Filter, Utils.</li>
+                        <li><code>@ParameterizedTest</code> + <code>@CsvSource</code> / <code>@ValueSource</code> quét giá trị biên.</li>
+                        <li><code>assertThrows()</code> kiểm tra nghiệp vụ lỗi & <code>@Timeout(2s)</code>.</li>
+                        <li>Cô lập SQL Server bằng In-Memory/Fake Repository.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🌐 Tầng 2: UI Automation (Selenium + TestNG)</h3>
+                    <ul>
+                        <li>Mô hình <strong>Page Object Model (POM)</strong>: <code>BasePage</code>, <code>LoginPage</code>, <code>DashboardPage</code>, <code>SinhVienPage</code>.</li>
+                        <li>Đồng bộ <code>WebDriverWait</code> + <code>PageLoadStrategy.EAGER</code>.</li>
+                        <li>Data-Driven <code>@DataProvider</code> + phân nhóm <code>smoke</code> / <code>regression</code>.</li>
+                        <li><code>ITestListener</code> tự động chụp ảnh vào <code>screenshots/</code>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-top: 20px;">
+                <div class="card">
+                    <h3>⚙️ Tầng 3: CI/CD Pipeline (GitHub Actions)</h3>
+                    <p>Tự động chạy <code>mvn clean test</code> trên <code>ubuntu-latest</code> (JDK 17) mỗi lần push/PR và upload <code>test-execution-results</code>.</p>
+                </div>
+                <div class="card">
+                    <h3>🤖 AI-Driven QA Workflow (6 Nhật Ký)</h3>
+                    <p>RAG sinh Test Plan, sinh script JUnit/Selenium, phân tích Stack Trace, cấu hình CI/CD và AI Code Review.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: KẾ HOẠCH KIỂM THỬ & MA TRẬN TEST CASE -->
+        <section class="slide">
+            <div class="slide-header">
+                <h2 class="slide-heading">Kế Hoạch Kiểm Thử & Ma Trận Test Case (Y2)</h2>
+                <span class="badge badge-green">21 / 21 Test Cases PASS</span>
+            </div>
+            <p class="subtitle" style="margin-bottom: 14px;">Áp dụng Phân vùng tương đương & Phân tích giá trị biên từ tài liệu <code>SPECIFICATIONS.md</code></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nhóm Test Case</th>
+                        <th>Mã TC</th>
+                        <th>Kỹ thuật áp dụng</th>
+                        <th>Trọng tâm kiểm tra</th>
+                        <th>Kết quả</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Xác thực & Bảo mật</strong></td>
+                        <td><code>TC_AUTH_01..05</code></td>
+                        <td>Boundary Value, Exception</td>
+                        <td>Đăng nhập, khóa tài khoản, Filter, đổi mật khẩu (&lt; 6 ký tự)</td>
+                        <td><span class="badge badge-green">Pass</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Quản lý Tài khoản</strong></td>
+                        <td><code>TC_ACC_01..03</code></td>
+                        <td>Parameterized, Mock Repo</td>
+                        <td>Tạo tài khoản, validate email trùng/sai, khóa/mở khóa</td>
+                        <td><span class="badge badge-green">Pass</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>CRUD Sinh viên</strong></td>
+                        <td><code>TC_SV_01..06</code></td>
+                        <td>BVA Tuổi &ge; 16, POM, dependsOn</td>
+                        <td>Thêm SV (&ge;16 tuổi), chặn dưới 16 tuổi, trùng MSSV, tìm kiếm</td>
+                        <td><span class="badge badge-green">Pass</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>CRUD Môn học</strong></td>
+                        <td><code>TC_MH_01..03</code></td>
+                        <td>Boundary (&le;20 ký tự, &gt;0 TC)</td>
+                        <td>Lưu môn học, chặn xóa khi có ràng buộc lớp học phần</td>
+                        <td><span class="badge badge-green">Pass</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nhập điểm & CI/CD</strong></td>
+                        <td><code>TC_DIEM_01..03</code>, <code>TC_CICD_01</code></td>
+                        <td>Biên [0.0, 10.0], Actions</td>
+                        <td>Chặn điểm âm/&gt;10/quá 2 số lẻ, phân quyền GV, Pipeline xanh</td>
+                        <td><span class="badge badge-green">Pass</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- SLIDE 4: KẾT QUẢ UNIT TEST JUNIT 5 -->
+        <section class="slide">
+            <div class="slide-header">
+                <h2 class="slide-heading">Kết Quả Unit Test & Parameterized Test (Y3)</h2>
+                <span class="badge badge-green">mvn test: BUILD SUCCESS</span>
+            </div>
+            <div class="grid-4" style="margin-bottom: 20px;">
+                <div class="stat-box">
+                    <div class="stat-num">427</div>
+                    <div class="stat-label">Tổng số Unit Tests chạy</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num">0</div>
+                    <div class="stat-label">Failures / Errors</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num" style="color: var(--color-warning);">45</div>
+                    <div class="stat-label">DB Contract Skipped (An toàn CI)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num" style="color: var(--color-primary);">100%</div>
+                    <div class="stat-label">Tỷ lệ Pass trên 427 ca chạy</div>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📊 Phân bổ Unit Test Controller</h3>
+                    <div class="chart-wrap">
+                        <canvas id="unitChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>⚡ Kỹ thuật JUnit 5 nổi bật</h3>
+                    <ul>
+                        <li><code>AuthControllerTest</code> (23 tests): PBKDF2 auto-upgrade, <code>@ParameterizedTest</code> mật khẩu 0–5 ký tự.</li>
+                        <li><code>SinhVienControllerTest</code> (20 tests): Kiểm tra biên tuổi &lt; 16, ngày tương lai, trùng MSSV/Email.</li>
+                        <li><code>NhapDiemControllerTest</code> (11 tests): Điểm biên <code>0.0</code>, <code>10.0</code>, chặn <code>-0.1</code>, <code>10.1</code>, <code>8.125</code>.</li>
+                        <li><code>MonHocControllerTest</code> (7 tests) &amp; <code>SecurityFilterTest</code> (7 tests).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: SELENIUM POM & TESTNG -->
+        <section class="slide">
+            <div class="slide-header">
+                <h2 class="slide-heading">Selenium Page Object Model & TestNG Nâng Cao (Y4)</h2>
+                <span class="badge badge-green">11 / 11 UI Tests PASS</span>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>🧩 Cấu trúc Page Object Model (POM)</h3>
+                    <pre>src/test/java/com/poly/sof309/ui/
+├── drivers/DriverManager.java    # ThreadLocal + Headless CI
+├── listeners/TestListener.java   # Chụp ảnh lỗi -&gt; screenshots/
+├── pages/
+│   ├── BasePage.java             # WebDriverWait, waitForAnyUrlContains
+│   ├── LoginPage.java            # Locator &amp; login(email, pass)
+│   ├── DashboardPage.java        # Xác nhận điều hướng thành công
+│   └── SinhVienPage.java         # Form thêm/sửa &amp; tìm kiếm SV
+└── tests/
+    ├── LoginTest.java            # Smoke + @DataProvider (4 data)
+    └── SinhVienCrudTest.java     # dependsOnMethods + biên tuổi &lt;16</pre>
+                </div>
+                <div class="card">
+                    <h3>🎬 Thực thi qua <code>testng.xml</code></h3>
+                    <ul>
+                        <li><strong>Smoke Test Suite:</strong> Chạy nhanh 2 luồng sống còn (<code>testLoginSuccess</code>, <code>testThemSinhVienMoiThanhCong</code>).</li>
+                        <li><strong>Regression Test Suite:</strong> Chạy toàn bộ 9 luồng hồi quy (Data-Driven 4 tài khoản, tìm kiếm phụ thuộc, chặn tuổi &lt; 16).</li>
+                        <li><strong>Visual Demo:</strong> Chạy chậm 3 giây ở máy local (<code>DriverManager.pauseForDemo</code>) để dễ quan sát, tự động tắt sleep trên CI/Headless.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: GITHUB ACTIONS CI/CD -->
+        <section class="slide">
+            <div class="slide-header">
+                <h2 class="slide-heading">Tự Động Hóa CI/CD Với GitHub Actions (Y5)</h2>
+                <span class="badge badge-green">Workflow: CI Automation Test Suite</span>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📄 File <code>.github/workflows/test.yml</code></h3>
+                    <pre>on:
+  push:        { branches: [ main, master ] }
+  pull_request:{ branches: [ main, master ] }
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '17', distribution: 'temurin', cache: maven }
+      - run: mvn clean test
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-execution-results
+          path: |
+            target/surefire-reports/
+            screenshots/</pre>
+                </div>
+                <div class="card">
+                    <h3>✅ Giá trị đạt được trên Cloud Runner</h3>
+                    <ul>
+                        <li><strong>Tự động 100%:</strong> Mọi commit đẩy lên nhánh <code>main</code> đều kích hoạt bộ 427 tests.</li>
+                        <li><strong>Tốc độ cao:</strong> Cache thư viện Maven giúp pipeline hoàn thành nhanh chóng.</li>
+                        <li><strong>Lưu trữ bằng chứng:</strong> Tự động nén <code>target/surefire-reports/</code> và <code>screenshots/</code> thành file Artifact <code>test-execution-results</code> dù pass hay fail (<code>if: always()</code>).</li>
+                        <li><strong>Headless Ready:</strong> <code>DriverManager</code> tự nhận diện biến môi trường <code>CI</code> để bật <code>--headless=new --no-sandbox</code>.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: MINH CHỨNG AI & BÀI HỌC THỰC TẾ -->
+        <section class="slide">
+            <div class="slide-header">
+                <h2 class="slide-heading">Minh Chứng Ứng Dụng AI & Giá Trị Sinh Viên Tự Sửa (Y6)</h2>
+                <span class="badge">6 / 6 AI Logs Complete</span>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📚 Bộ 6 Hồ Sơ <code>docs/ai-logs/</code></h3>
+                    <ul>
+                        <li><code>01_test_design_ai.md</code>: AI + RAG sinh Test Plan &amp; Test Cases.</li>
+                        <li><code>02_junit_script_ai.md</code>: Sinh Unit Test JUnit 5 &amp; Mock Repo.</li>
+                        <li><code>03_selenium_pom_ai.md</code>: Thiết kế Selenium POM &amp; TestNG.</li>
+                        <li><code>04_debug_logs_ai.md</code>: Phân tích 5 Stack Trace lỗi thực tế.</li>
+                        <li><code>05_github_actions_ai.md</code>: Thiết kế Workflow CI/CD &amp; Artifacts.</li>
+                        <li><code>06_code_review_ai.md</code>: AI Code Review &amp; tối ưu mã nguồn.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🛠️ Những điểm AI làm thiếu & Sinh viên tự sửa</h3>
+                    <ul>
+                        <li><strong>Thiếu bảo vệ DB Test:</strong> AI tạo <code>SqlServerVerificationDatabaseTest</code> quên gắn <code>@EnabledIfEnvironmentVariable</code> $\rightarrow$ Tự bổ sung để CI không fail.</li>
+                        <li><strong>Chrome Headless treo 20s:</strong> AI dùng mặc định <code>NORMAL</code> chờ Google Fonts $\rightarrow$ Đổi sang <code>PageLoadStrategy.EAGER</code>.</li>
+                        <li><strong>Input Date HTML5:</strong> <code>sendKeys</code> bị lỗi theo Locale $\rightarrow$ Dùng <code>JavascriptExecutor</code> gán chuẩn ISO.</li>
+                        <li><strong>Chờ URL tuần tự gây chậm 10s:</strong> Refactor thành <code>waitForAnyUrlContains</code> dùng <code>ExpectedConditions.or()</code>.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: TỔNG KẾT & SẴN SÀNG BẢO VỆ -->
+        <section class="slide" style="text-align: center; align-items: center;">
+            <span class="badge badge-green">HOÀN THÀNH 100% LỘ TRÌNH 6 TUẦN</span>
+            <h1 class="hero-title" style="font-size: clamp(30px, 3.8vw, 48px);">SẴN SÀNG DEMO & VẤN ĐÁP</h1>
+            <p class="subtitle" style="max-width: 760px; margin-bottom: 24px;">
+                Cảm ơn Thầy đã theo dõi! Em xin phép chuyển sang phần chạy Demo trực tiếp kịch bản Selenium trên IntelliJ và kiểm tra đèn xanh trên GitHub Actions.
+            </p>
+            <div class="grid-3" style="max-width: 860px; text-align: left;">
+                <div class="card">
+                    <h3>1️⃣ Demo Local</h3>
+                    <p>Chạy <code>testng.xml</code> trên Chrome (độ trễ 3s dễ quan sát) + lệnh <code>mvn test</code>.</p>
+                </div>
+                <div class="card">
+                    <h3>2️⃣ Demo Cloud CI</h3>
+                    <p>Mở tab GitHub Actions kiểm tra build xanh và tải <code>test-execution-results</code>.</p>
+                </div>
+                <div class="card">
+                    <h3>3️⃣ Hồ Sơ Nộp Bài</h3>
+                    <p>Đủ 6 file <code>ai-logs/</code>, Slide HTML/PDF và gói <code>TV00514_VongKiet_SOF309_Assignment.zip</code>.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()" title="Slide trước (←)">←</button>
+        <span class="slide-counter"><span id="current">1</span> / <span id="total">8</span></span>
+        <button class="nav-btn" onclick="nextSlide()" title="Slide sau (→)">→</button>
+        <button class="print-btn" onclick="window.print()" title="Xuất ra PDF bằng trình duyệt">🖨️ In / Lưu PDF</button>
+    </div>
+
+    <script>
+        let current = 1;
+        const slides = document.querySelectorAll('.slide');
+        const total = slides.length;
+        document.getElementById('total').textContent = total;
+
+        function showSlide(n) {
+            if (n < 1) n = 1;
+            if (n > total) n = total;
+            current = n;
+            slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+            document.getElementById('current').textContent = n;
+            document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+        }
+
+        function nextSlide() { showSlide(current + 1); }
+        function prevSlide() { showSlide(current - 1); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.nav-controls')) nextSlide();
+        });
+
+        showSlide(1);
+
+        new Chart(document.getElementById('unitChart'), {
+            type: 'bar',
+            data: {
+                labels: ['AuthController', 'SinhVien', 'NhapDiem', 'MonHoc', 'SecurityFilter'],
+                datasets: [{
+                    label: 'Số lượng Unit Tests (Pass 100%)',
+                    data: [23, 20, 11, 7, 7],
+                    backgroundColor: ['#38bdf8', '#818cf8', '#34d399', '#c084fc', '#fbbf24'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#cbd5e1', font: { size: 11 } } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#cbd5e1', stepSize: 5 } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

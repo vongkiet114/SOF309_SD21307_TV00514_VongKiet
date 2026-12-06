@@ -1,12 +1,15 @@
 package com.poly.sof309.ui.pages;
 
+import com.poly.sof309.ui.drivers.DriverManager;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.Arrays;
 
 /**
  * =========================================================================
@@ -56,12 +59,19 @@ public abstract class BasePage {
         }
     }
 
-    public void pause(long millis) {
+    public boolean waitForAnyUrlContains(String... urlParts) {
         try {
-            Thread.sleep(millis);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            ExpectedCondition<?>[] conditions = Arrays.stream(urlParts)
+                    .map(ExpectedConditions::urlContains)
+                    .toArray(ExpectedCondition[]::new);
+            return wait.until(ExpectedConditions.or(conditions));
+        } catch (Exception e) {
+            return false;
         }
+    }
+
+    public void pause(long millis) {
+        DriverManager.pauseForDemo(millis);
     }
 
     protected boolean isDisplayed(By locator) {

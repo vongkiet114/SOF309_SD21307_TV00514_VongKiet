@@ -21,7 +21,7 @@ public class DashboardPage extends BasePage {
     }
 
     public boolean isLoaded() {
-        return waitForUrlContains("/dashboard") || waitForUrlContains("/admin");
+        return waitForAnyUrlContains("/dashboard", "/admin");
     }
 
     public void navigateToSinhVien() {

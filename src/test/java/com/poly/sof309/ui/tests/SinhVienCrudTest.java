@@ -42,9 +42,7 @@ public class SinhVienCrudTest {
 
     @AfterClass(alwaysRun = true)
     public void tearDownClass() {
-        try {
-            Thread.sleep(3000); // Dừng lại 3 giây để quan sát trước khi tắt browser
-        } catch (InterruptedException ignored) {}
+        DriverManager.pauseForDemo(3000); // Dừng lại 3 giây trên local để quan sát trước khi tắt browser
         DriverManager.quitDriver();
     }
 
@@ -111,9 +109,9 @@ public class SinhVienCrudTest {
         );
 
         String errorMsg = sinhVienPage.getErrorMessage();
-        boolean hasError = sinhVienPage.waitForUrlContains("error")
-                || !errorMsg.isEmpty()
-                || DriverManager.getDriver().getCurrentUrl().contains("error");
+        boolean hasError = !errorMsg.isEmpty()
+                || DriverManager.getDriver().getCurrentUrl().contains("error")
+                || sinhVienPage.waitForUrlContains("error");
 
         Assert.assertTrue(hasError,
                 "Hệ thống phải chặn và cảnh báo lỗi khi sinh viên chưa đủ 16 tuổi");

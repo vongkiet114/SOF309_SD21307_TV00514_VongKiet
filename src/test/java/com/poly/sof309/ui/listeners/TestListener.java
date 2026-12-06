@@ -52,7 +52,8 @@ public class TestListener implements ITestListener {
 
     @Override
     public void onTestFailure(ITestResult result) {
-        System.err.println("  [FAIL]: " + result.getMethod().getMethodName() + " - Lỗi: " + result.getThrowable().getMessage());
+        String errorMessage = result.getThrowable() != null ? result.getThrowable().getMessage() : "Unknown error";
+        System.err.println("  [FAIL]: " + result.getMethod().getMethodName() + " - Lỗi: " + errorMessage);
         captureScreenshot(result.getMethod().getMethodName());
     }
 
