@@ -92,7 +92,13 @@ Khi thầy giao đề riêng (ví dụ: 1 dự án Web Java hoặc tập chức 
    - Kiểm tra báo cáo sinh ra tại `test-output/index.html`, `test-output/emailable-report.html` (và xuất Excel nếu đề yêu cầu).
 4. **Bước 4 — Cấu hình CI/CD & Hoàn thiện Bảng 3×3 (Y5):**
    - Đảm bảo `.github/workflows/test.yml` chạy `mvn clean test` (hỗ trợ `smoke` và upload report Artifacts).
-   - Điền đầy đủ **Bảng Báo cáo / Trình bày 3×3 (`JUnit` | `TestNG` | `Selenium` × `Testcase` | `Các class đã code` | `Kết Quả`)**.
+   - Luôn xuất **Bảng Báo cáo / Trình bày 3×3** đúng mẫu thầy yêu cầu khi đi thi đề riêng:
+
+| Báo Cáo / Trình bày | JUnit | TestNG | Selenium |
+| :--- | :--- | :--- | :--- |
+| **Testcase** | *(Liệt kê các Testcase Unit Test)* | *(Suite / Group / DataProvider / dependsOnMethods)* | *(Kịch bản E2E UI trên trình duyệt)* |
+| **Các class đã code** | *(Các `*Test.java` JUnit)* | *(File `testng.xml`, `*Test.java`, `TestListener`)* | *(DriverManager, BasePage, các Page Object)* |
+| **Kết Quả** | *(Số ca run / pass / fail / skip)* | *(Số ca pass / fail / skip + report `test-output/`)* | *(Kết quả chạy trên trình duyệt + ảnh `screenshots/`)* |
 5. **Bước 5 — Chuẩn bị Bảo vệ (Y6):**
    - Lưu lại minh chứng AI (Prompt → Output AI → Điểm bạn tự sửa) và sẵn sàng demo trực tiếp + trả lời vấn đáp.
 
