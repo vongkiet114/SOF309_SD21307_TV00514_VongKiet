@@ -95,3 +95,39 @@ Khi thầy giao đề riêng (ví dụ: 1 dự án Web Java hoặc tập chức 
    - Điền đầy đủ **Bảng Báo cáo / Trình bày 3×3 (`JUnit` | `TestNG` | `Selenium` × `Testcase` | `Các class đã code` | `Kết Quả`)**.
 5. **Bước 5 — Chuẩn bị Bảo vệ (Y6):**
    - Lưu lại minh chứng AI (Prompt → Output AI → Điểm bạn tự sửa) và sẵn sàng demo trực tiếp + trả lời vấn đáp.
+
+---
+
+## III. KỊCH BẢN DEMO & VẤN ĐÁP BẢO VỆ VỚI THẦY
+
+### 1. Trình tự Demo chuẩn trong 5–6 phút (mở sẵn trước khi lên bàn bảo vệ)
+1. **Mở Slide / Báo cáo tổng kết (1 phút):**
+   - Giới thiệu nhanh đề tài Web, bảng ma trận 3×3 (`JUnit` | `TestNG` | `Selenium` × `Testcase` | `Các class đã code` | `Kết Quả`).
+2. **Demo JUnit Test (1 phút):**
+   - Chạy `mvn test` (hoặc Run JUnit trong IntelliJ) cho thấy toàn bộ Unit Test pass 100%, chỉ rõ chỗ dùng `@ParameterizedTest` / `@Parameters` và `assertThrows` / `expected`.
+3. **Demo Selenium + TestNG (2 phút):**
+   - Mở `testng.xml`, chỉ rõ `<groups>` (`smoke`, `regression`) và `<listener>`.
+   - Chạy trực tiếp trên trình duyệt Chrome (tốt nhất có server local bật sẵn để không bị fail kết nối), sau đó mở `test-output/emailable-report.html` và `test-output/index.html` (nếu có fail thì chỉ ảnh tự chụp trong `screenshots/`).
+4. **Demo GitHub Actions & Minh chứng AI (1–2 phút):**
+   - Mở tab **Actions** trên GitHub cho thấy workflow chạy xanh và file Artifact `test-execution-results`.
+   - Mở nhanh `docs/ai-logs/` chỉ rõ **Prompt đã hỏi** và **chỗ AI làm thiếu/sai mà bạn đã tự sửa**.
+
+---
+
+### 2. Bộ câu hỏi vấn đáp thầy hay hỏi & Cách trả lời ngắn gọn
+
+1. **Em phân tích giá trị biên / phân vùng tương đương trong Test Case như thế nào?**
+   - *Trả lời:* Với mỗi trường nhập liệu có giới hạn (ví dụ độ dài mật khẩu $\ge 6$, tuổi $\ge 16$, điểm $\in [0, 10]$), em chia vùng hợp lệ/không hợp lệ và chọn các điểm ngay biên (`5`, `6`; `15`, `16`; `-0.1`, `0.0`, `10.0`, `10.1`) đưa vào `@ParameterizedTest` / `@DataProvider`.
+2. **Tại sao phải dùng Page Object Model (POM)? Khác gì viết hết vào 1 class test?**
+   - *Trả lời:* POM tách riêng locator + hành động trang (`pages/`) khỏi kịch bản kiểm thử (`tests/`). Khi giao diện đổi ID/XPath chỉ cần sửa đúng 1 chỗ trong Page class, không phải sửa hàng loạt file test.
+3. **Tại sao dùng `WebDriverWait` thay vì `Thread.sleep()`?**
+   - *Trả lời:* `Thread.sleep()` chờ cứng làm chậm cả suite hoặc vẫn fail nếu mạng chậm hơn thời gian ngủ; `WebDriverWait` chờ động theo điều kiện (`visibilityOfElementLocated`, `elementToBeClickable`, `urlContains`) — sẵn sàng lúc nào chạy tiếp ngay lúc đó. *(Nếu có `pauseForDemo` thì nói rõ chỉ dùng để trình diễn chậm trên local và tự tắt ở CI/Headless).*
+4. **TestNG khác gì JUnit? Tại sao bài này dùng cả hai?**
+   - *Trả lời:* JUnit mạnh và gọn cho Unit Test từng hàm/Controller (không cần `testng.xml`); TestNG mạnh hơn cho kiểm thử tích hợp/UI nhờ hỗ trợ `dependsOnMethods`, phân nhóm `groups`, `testng.xml`, `@DataProvider`, và sinh sẵn báo cáo `index.html` / `emailable-report.html`.
+5. **Thứ tự chạy các annotation trong TestNG là gì? `priority` và `dependsOnMethods` khác nhau sao?**
+   - *Trả lời:* Thứ tự là `@BeforeSuite` → `@BeforeTest` → `@BeforeClass` → `@BeforeMethod` → `@Test` → `@AfterMethod` → `@AfterClass` → `@AfterTest` → `@AfterSuite`. `priority` chỉ sắp xếp thứ tự chạy (hàm trước fail thì hàm sau vẫn chạy); còn `dependsOnMethods` tạo ràng buộc phụ thuộc (hàm trước fail thì hàm sau bị `SKIP`).
+6. **GitHub Actions chạy Selenium như thế nào khi trên cloud không có màn hình?**
+   - *Trả lời:* Trong `DriverManager`, em kiểm tra biến môi trường `CI` để tự bật cờ `--headless=new`, `--no-sandbox`, `--disable-dev-shm-usage`. Trong `.github/workflows/test.yml`, bước upload artifact dùng `if: always()` để dù test pass hay fail vẫn lưu lại báo cáo và ảnh lỗi.
+7. **Trong quá trình dùng AI, có chỗ nào AI làm sai hoặc thiếu mà em phải tự sửa không?**
+   - *Trả lời:* Nêu 2–3 ví dụ thực tế trong `docs/ai-logs/` (ví dụ: AI quên gắn `@EnabledIfEnvironmentVariable` cho DB test gây fail trên CI; Chrome Headless timeout 20s do `PageLoadStrategy.NORMAL` chờ font ngoài nên phải đổi sang `EAGER`; ô `<input type="date">` phải xử lý bằng `JavascriptExecutor`).
+
