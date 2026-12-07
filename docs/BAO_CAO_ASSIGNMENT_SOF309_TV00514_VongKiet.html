@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Assignment SOF309 - Vòng Kiệt (TV00514)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --accent: #2563eb;
+            --text: #1e293b;
+            --muted: #475569;
+            --border: #cbd5e1;
+            --bg-soft: #f8fafc;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            color: var(--text);
+            background: #e2e8f0;
+            margin: 0;
+            padding: 24px 0 60px;
+            line-height: 1.6;
+        }
+        .toolbar {
+            position: fixed;
+            top: 16px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+        .btn-print {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+        .btn-print:hover { background: var(--primary); }
+        .page {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 56px 64px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+            border-radius: 6px;
+        }
+        .cover {
+            text-align: center;
+            border-bottom: 3px double var(--primary);
+            padding-bottom: 32px;
+            margin-bottom: 32px;
+        }
+        .cover .school {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        .cover h1 {
+            font-size: 28px;
+            color: var(--primary);
+            margin: 14px 0 8px;
+            line-height: 1.3;
+        }
+        .cover .topic {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 24px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 24px;
+            text-align: left;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 22px;
+            font-size: 14.5px;
+        }
+        h2 {
+            color: var(--primary);
+            font-size: 20px;
+            border-left: 4px solid var(--accent);
+            padding-left: 12px;
+            margin: 28px 0 12px;
+        }
+        h3 {
+            color: #0f172a;
+            font-size: 16px;
+            margin: 16px 0 8px;
+        }
+        p, li { font-size: 14.5px; }
+        ul { padding-left: 22px; margin: 6px 0 12px; }
+        li { margin-bottom: 5px; }
+        code {
+            background: #f1f5f9;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            color: #0f172a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 18px;
+            font-size: 13.5px;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 8px 11px;
+            text-align: left;
+        }
+        th {
+            background: #eff6ff;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .badge-pass {
+            display: inline-block;
+            background: var(--success-bg);
+            color: var(--success-text);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .summary-boxes {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 14px 0 18px;
+        }
+        .box {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .box .num {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .box .lbl {
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+        .footer-sign {
+            margin-top: 36px;
+            display: flex;
+            justify-content: flex-end;
+            text-align: center;
+            font-size: 14px;
+        }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .toolbar { display: none; }
+            .page { box-shadow: none; padding: 20px 28px; max-width: 100%; }
+            h2 { page-break-after: avoid; }
+            table, .summary-boxes { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button class="btn-print" onclick="window.print()">🖨️ In / Xuất file PDF nộp Thầy</button>
+    </div>
+
+    <div class="page">
+        <div class="cover">
+            <div class="school">Trường Cao đẳng FPT Polytechnic • Báo cáo Assignment</div>
+            <h1>MÔN HỌC: KIỂM THỬ NÂNG CAO CÙNG AI (SOF309)</h1>
+            <div class="topic">Hệ Thống Quản Lý Sinh Viên &amp; Đào Tạo (JUnit 5 • Selenium POM • TestNG • GitHub Actions)</div>
+            <div class="info-grid">
+                <div><strong>Sinh viên thực hiện:</strong> Vòng Kiệt</div>
+                <div><strong>Giảng viên hướng dẫn:</strong> ThS. Trần Quang Bình (<code>binhtq7</code>)</div>
+                <div><strong>Mã số sinh viên:</strong> <code>TV00514</code></div>
+                <div><strong>Lớp:</strong> <code>SD21307</code></div>
+                <div style="grid-column: 1 / -1;"><strong>Repository GitHub:</strong> https://github.com/vongkiet114/SOF309_SD21307_TV00514_VongKiet</div>
+            </div>
+        </div>
+
+        <h2>1. Tổng Quan Đề Tài &amp; Công Nghệ (Y1)</h2>
+        <p>Hệ thống <strong>Quản lý Sinh viên &amp; Đào tạo</strong> được xây dựng trên Java Web (Servlet/JSP, Apache Maven, JDK 17, SQL Server), đóng gói <code>sof309-assignment.war</code> và vận hành tại <code>http://localhost:8080</code>. Phạm vi kiểm thử bao phủ 5 phân hệ nghiệp vụ: Đăng nhập &amp; Phân quyền, Quản lý Tài khoản, Quản lý Sinh viên, Quản lý Môn học và Nhập điểm.</p>
+        <div class="summary-boxes">
+            <div class="box"><div class="num">427</div><div class="lbl">Unit Tests Pass (0 Fail)</div></div>
+            <div class="box"><div class="num">11/11</div><div class="lbl">Selenium UI Tests Pass</div></div>
+            <div class="box"><div class="num">21/21</div><div class="lbl">Test Cases Pass (100%)</div></div>
+            <div class="box"><div class="num">6/6</div><div class="lbl">Nhật ký Minh chứng AI</div></div>
+        </div>
+
+        <h3>Bảng Tổng Hợp Báo Cáo / Trình Bày (JUnit – TestNG – Selenium)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 16%;">Báo Cáo / Trình bày</th>
+                    <th style="width: 28%;">JUnit</th>
+                    <th style="width: 28%;">TestNG</th>
+                    <th style="width: 28%;">Selenium</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Testcase</strong></td>
+                    <td>Unit Test bám sát <code>TEST_CASES.md</code> (<code>TC_AUTH_04..05</code>, <code>TC_ACC_01..03</code>, <code>TC_SV_01..06</code>, <code>TC_MH_01..03</code>, <code>TC_DIEM_01..03</code>) và các test Servlet, Filter, Utils (427 ca chạy + 45 DB contract).</td>
+                    <td>Điều phối 2 suite trong <code>testng.xml</code>: <em>Smoke Test Suite</em> (2 ca sống còn) và <em>Regression Test Suite</em> (9 ca hồi quy, <code>@DataProvider</code> 4 bộ dữ liệu, <code>dependsOnMethods</code>).</td>
+                    <td>Kịch bản E2E (<code>TC_AUTH_01</code>, <code>TC_AUTH_02</code>, <code>TC_SV_01</code>, <code>TC_SV_02</code>, <code>TC_SV_05</code> &amp; UI login) tương tác trực tiếp trên Chrome tại <code>http://localhost:8080</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Các class đã code</strong></td>
+                    <td><code>AuthControllerTest</code>, <code>SinhVienControllerTest</code>, <code>MonHocControllerTest</code>, <code>NhapDiemControllerTest</code>, <code>SecurityFilterTest</code> cùng các test trong <code>Controllers/</code>, <code>Filter/</code>, <code>Models/</code>, <code>Repository/</code>, <code>Servlet/</code>, <code>Utils/</code>.</td>
+                    <td><code>testng.xml</code>, <code>LoginTest</code>, <code>SinhVienCrudTest</code> (<code>@BeforeMethod</code>, <code>@BeforeClass</code>, <code>@DataProvider</code>, <code>dependsOnMethods</code>), <code>TestListener</code> (<code>ITestListener</code>).</td>
+                    <td><code>DriverManager</code> (<code>ThreadLocal</code>, <code>--headless=new</code>, <code>EAGER</code>), <code>BasePage</code> (<code>WebDriverWait</code>), <code>LoginPage</code>, <code>DashboardPage</code>, <code>SinhVienPage</code> (POM + <code>JavascriptExecutor</code>).</td>
+                </tr>
+                <tr>
+                    <td><strong>Kết Quả</strong></td>
+                    <td><code>mvn test -o</code>: <strong>427 run, 0 failures, 0 errors, 45 skipped</strong> (<span class="badge-pass">BUILD SUCCESS</span>).</td>
+                    <td>Chạy <code>testng.xml</code>: <strong>11/11 Pass, 0 Failures, 0 Skips</strong> (<span class="badge-pass">100% PASS</span>); lưu ảnh lỗi vào <code>screenshots/</code>.</td>
+                    <td>Chrome chạy tự động đạt <strong>11/11 Pass</strong> (<span class="badge-pass">100% PASS</span>); dừng 3s trên local để quan sát và tự tắt khi Headless CI.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Đặc Tả Nghiệp Vụ &amp; Thiết Kế Kiểm Thử Bằng AI + RAG (Y2)</h2>
+        <ul>
+            <li><strong>Tài liệu hóa đặc tả:</strong> <code>docs/SPECIFICATIONS.md</code> mô tả đầy đủ URL, trường dữ liệu form, ràng buộc biên và thông báo lỗi của từng màn hình.</li>
+            <li><strong>Kế hoạch &amp; Kịch bản kiểm thử:</strong> Áp dụng Phân vùng tương đương và Phân tích giá trị biên (BVA) thiết kế <code>docs/TEST_PLAN.md</code> và 21 kịch bản trong <code>docs/TEST_CASES.md</code>.</li>
+        </ul>
+        <table>
+            <thead>
+                <tr><th>Nhóm chức năng</th><th>Mã Test Case</th><th>Trọng tâm kiểm thử</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Xác thực &amp; Bảo mật</td><td><code>TC_AUTH_01..05</code></td><td>Đăng nhập đúng/sai, Filter chặn truy cập trái phép, đổi mật khẩu &lt; 6 ký tự</td><td><span class="badge-pass">Pass</span></td></tr>
+                <tr><td>Quản lý Tài khoản</td><td><code>TC_ACC_01..03</code></td><td>Tạo tài khoản hợp lệ, email sai/trùng, khóa &amp; mở khóa</td><td><span class="badge-pass">Pass</span></td></tr>
+                <tr><td>CRUD Sinh viên</td><td><code>TC_SV_01..06</code></td><td>Biên tuổi &ge; 16, ngày tương lai, trùng MSSV/Email, sửa, tìm kiếm, xóa</td><td><span class="badge-pass">Pass</span></td></tr>
+                <tr><td>CRUD Môn học</td><td><code>TC_MH_01..03</code></td><td>Biên tín chỉ &gt; 0, mã môn &le; 20 ký tự, chặn xóa khi có ràng buộc</td><td><span class="badge-pass">Pass</span></td></tr>
+                <tr><td>Nhập điểm &amp; CI/CD</td><td><code>TC_DIEM_01..03</code>, <code>TC_CICD_01</code></td><td>Thang điểm [0.00, 10.00], phân quyền GV, GitHub Actions pipeline xanh</td><td><span class="badge-pass">Pass</span></td></tr>
+            </tbody>
+        </table>
+
+        <h2>3. Kiểm Thử Đơn Vị Controller Với JUnit 5 Nâng Cao (Y3)</h2>
+        <p>Tách biệt hoàn toàn khỏi cơ sở dữ liệu vật lý thông qua In-Memory/Fake Repository để chạy độc lập trên cả máy cá nhân và GitHub Actions (các test contract SQL Server chỉ kích hoạt khi có <code>QLSV_DB_CONTRACT=true</code>):</p>
+        <ul>
+            <li><code>AuthControllerTest</code> (23 tests), <code>SinhVienControllerTest</code> (20 tests), <code>NhapDiemControllerTest</code> (11 tests), <code>MonHocControllerTest</code> (7 tests), <code>SecurityFilterTest</code> (7 tests) cùng bộ test nghiệp vụ hệ thống.</li>
+            <li>Áp dụng đầy đủ <code>@ParameterizedTest</code> (<code>@CsvSource</code>, <code>@ValueSource</code>), <code>assertThrows()</code> và <code>@Timeout</code>.</li>
+            <li>Kết quả chạy lệnh <code>mvn test -o</code>: <strong>Tests run: 427, Failures: 0, Errors: 0, Skipped: 45, BUILD SUCCESS</strong>.</li>
+        </ul>
+
+        <h2>4. Kiểm Thử Giao Diện Tự Động Selenium POM &amp; TestNG (Y4)</h2>
+        <ul>
+            <li><strong>Page Object Model (<code>com.poly.sof309.ui</code>):</strong> Tách biệt <code>DriverManager</code> (<code>ThreadLocal</code>, tự động bật <code>--headless=new</code> trên CI, hỗ trợ <code>pauseForDemo(3000)</code> trên local), <code>BasePage</code> (<code>WebDriverWait</code> 10s, <code>waitForAnyUrlContains</code>), <code>LoginPage</code>, <code>DashboardPage</code>, <code>SinhVienPage</code>.</li>
+            <li><strong>TestNG nâng cao (<code>testng.xml</code>):</strong> Phân tách 2 suite <em>Smoke Test Suite</em> và <em>Regression Test Suite</em>; áp dụng <code>@DataProvider(name = "loginAccounts")</code> với 4 bộ dữ liệu và <code>dependsOnMethods</code> cho luồng tìm kiếm sau khi thêm sinh viên.</li>
+            <li><strong>Bắt sự kiện &amp; chụp ảnh lỗi:</strong> <code>TestListener</code> implements <code>ITestListener</code> tự động chụp ảnh vào thư mục <code>screenshots/</code> khi có ca test thất bại.</li>
+            <li>Kết quả thực thi: <strong>11 / 11 kịch bản UI Pass (100%)</strong>.</li>
+        </ul>
+
+        <h2>5. Tự Động Hóa CI/CD Với GitHub Actions (Y5)</h2>
+        <ul>
+            <li>Cấu hình <code>.github/workflows/test.yml</code> (<em>CI Automation Test Suite</em>) tự động chạy trên <code>ubuntu-latest</code> với JDK 17 (<code>temurin</code>, <code>cache: maven</code>) khi <code>push</code>, <code>pull_request</code> vào <code>main</code>/<code>master</code> hoặc bấm chạy tay qua <code>workflow_dispatch</code>.</li>
+            <li>Thực thi <code>mvn clean test</code> và dùng <code>actions/upload-artifact@v4</code> với điều kiện <code>if: always()</code> để đóng gói <code>target/surefire-reports/</code> và <code>screenshots/</code> vào artifact <code>test-execution-results</code>.</li>
+        </ul>
+
+        <h2>6. Minh Chứng Ứng Dụng AI, Debug &amp; AI Code Review (Y6)</h2>
+        <p>Thư mục <code>docs/ai-logs/</code> lưu trữ đầy đủ 6 hồ sơ quá trình làm việc với AI, trong đó thể hiện rõ vai trò kiểm chứng và tự sửa của sinh viên:</p>
+        <ul>
+            <li><code>01_test_design_ai.md</code> – Dùng AI + RAG sinh Test Plan &amp; Test Case.</li>
+            <li><code>02_junit_script_ai.md</code> – Dùng AI viết Unit Test Controller &amp; Fake Repository.</li>
+            <li><code>03_selenium_pom_ai.md</code> – Thiết kế kiến trúc Selenium POM, TestNG &amp; <code>TestListener</code>.</li>
+            <li><code>04_debug_logs_ai.md</code> – Phân tích 5 Stack Trace lỗi thực tế (gắn <code>@EnabledIfEnvironmentVariable</code> cho <code>SqlServerVerificationDatabaseTest</code>, chuyển <code>PageLoadStrategy.EAGER</code> chống treo font 20s, xử lý <code>input type="date"</code> bằng <code>JavascriptExecutor</code>...).</li>
+            <li><code>05_github_actions_ai.md</code> – Xây dựng pipeline CI/CD &amp; nâng cấp <code>upload-artifact@v4</code>.</li>
+            <li><code>06_code_review_ai.md</code> – AI Code Review và refactor loại bỏ sleep thừa trên CI, thêm <code>waitForAnyUrlContains</code> và bảo vệ null-safe trong <code>TestListener</code>.</li>
+        </ul>
+
+        <h2>7. Kết Luận</h2>
+        <p>Dự án đã hoàn thành đầy đủ 6 tuần thực hiện (Y1–Y6) với tỷ lệ Pass 100%, mã nguồn sạch sẽ, có thể tái lập kiểm thử tức thì trên cả máy cá nhân và GitHub Actions, sẵn sàng cho buổi bảo vệ Assignment.</p>
+
+        <div class="footer-sign">
+            <div>
+                <em>Ngày 07 tháng 12 năm 2026</em><br>
+                <strong>Sinh viên thực hiện</strong><br><br><br>
+                <strong>Vòng Kiệt (TV00514)</strong>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
